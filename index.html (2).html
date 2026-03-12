@@ -1,0 +1,731 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<title>DRIM — Ikeja Electric Decision Intelligence</title>
+<link href="https://fonts.googleapis.com/css2?family=DM+Serif+Display&family=DM+Sans:wght@300;400;500;600;700&family=JetBrains+Mono:wght@400;600&display=swap" rel="stylesheet"/>
+<style>
+:root {
+  --bg: #060d1a;
+  --navy: #091628;
+  --navy2: #0d1f35;
+  --navy3: #112540;
+  --border: #1a3050;
+  --border2: #1e3a5f;
+  --green: #00c896;
+  --green2: #00e5a8;
+  --green-dim: #005a44;
+  --gold: #f0a500;
+  --gold2: #fbbf24;
+  --red: #f43f5e;
+  --blue: #38bdf8;
+  --purple: #a78bfa;
+  --text: #e2eaf4;
+  --text2: #7a9bbf;
+  --muted: #2a4560;
+  --mono: 'JetBrains Mono', monospace;
+  --serif: 'DM Serif Display', serif;
+  --sans: 'DM Sans', sans-serif;
+}
+*{margin:0;padding:0;box-sizing:border-box;}
+body{background:var(--bg);color:var(--text);font-family:var(--sans);min-height:100vh;overflow-x:hidden;}
+
+/* Subtle mesh background */
+body::before{
+  content:'';position:fixed;inset:0;
+  background: radial-gradient(ellipse 80% 50% at 20% 0%, rgba(0,200,150,0.05) 0%, transparent 60%),
+              radial-gradient(ellipse 60% 40% at 80% 100%, rgba(56,189,248,0.04) 0%, transparent 60%);
+  pointer-events:none;z-index:0;
+}
+
+/* ===== HEADER ===== */
+header{
+  position:sticky;top:0;z-index:100;
+  display:flex;align-items:center;justify-content:space-between;
+  padding:0 32px;height:64px;
+  background:rgba(6,13,26,0.97);
+  border-bottom:1px solid var(--border);
+  backdrop-filter:blur(20px);
+}
+.brand{display:flex;align-items:center;gap:14px;}
+.brand-logo{
+  width:40px;height:40px;border-radius:10px;
+  background:linear-gradient(135deg,#00c896,#0086cc);
+  display:flex;align-items:center;justify-content:center;
+  font-family:var(--serif);font-size:1.1rem;color:#fff;font-weight:400;
+  box-shadow:0 4px 20px rgba(0,200,150,0.3);
+}
+.brand-info{}
+.brand-name{font-family:var(--serif);font-size:1.1rem;color:var(--text);letter-spacing:0.3px;}
+.brand-sub{font-size:0.65rem;font-family:var(--mono);color:var(--text2);letter-spacing:2px;text-transform:uppercase;}
+.header-nav{display:flex;gap:4px;}
+.nav-item{
+  font-size:0.8rem;font-weight:500;padding:7px 16px;border-radius:6px;
+  border:none;background:none;color:var(--text2);cursor:pointer;
+  transition:all 0.15s;letter-spacing:0.3px;
+}
+.nav-item.active,.nav-item:hover{background:rgba(0,200,150,0.08);color:var(--green);border-radius:6px;}
+.header-right{display:flex;align-items:center;gap:12px;}
+.ie-badge{
+  display:flex;align-items:center;gap:8px;
+  padding:6px 14px;border-radius:20px;
+  background:rgba(0,200,150,0.06);
+  border:1px solid rgba(0,200,150,0.2);
+}
+.ie-logo{width:20px;height:20px;border-radius:4px;background:linear-gradient(135deg,#00c896,#0086cc);display:flex;align-items:center;justify-content:center;font-size:9px;color:#fff;font-weight:700;}
+.ie-name{font-family:var(--mono);font-size:0.68rem;color:var(--green);letter-spacing:1px;}
+.live-pill{display:flex;align-items:center;gap:5px;font-family:var(--mono);font-size:0.65rem;color:var(--green2);background:rgba(0,229,168,0.06);border:1px solid rgba(0,229,168,0.15);padding:5px 10px;border-radius:20px;}
+.live-dot{width:6px;height:6px;border-radius:50%;background:var(--green2);animation:pulse 2s infinite;}
+@keyframes pulse{0%,100%{opacity:1;transform:scale(1);}50%{opacity:0.4;transform:scale(0.7);}}
+.clock{font-family:var(--mono);font-size:0.7rem;color:var(--text2);text-align:right;line-height:1.5;}
+
+/* ===== BREADCRUMB ===== */
+.breadcrumb{
+  display:flex;align-items:center;justify-content:space-between;
+  padding:10px 32px;
+  background:var(--navy);
+  border-bottom:1px solid var(--border);
+  font-size:0.75rem;
+}
+.bc-left{display:flex;align-items:center;gap:8px;color:var(--text2);font-family:var(--mono);}
+.bc-sep{color:var(--muted);}
+.bc-current{color:var(--green);}
+.bc-right{display:flex;gap:8px;align-items:center;}
+.period-btn{font-family:var(--mono);font-size:0.65rem;padding:4px 10px;border-radius:4px;border:1px solid var(--border2);background:none;color:var(--text2);cursor:pointer;transition:all 0.15s;}
+.period-btn.active,.period-btn:hover{background:rgba(0,200,150,0.08);border-color:rgba(0,200,150,0.3);color:var(--green);}
+.export-btn{font-family:var(--mono);font-size:0.65rem;padding:4px 12px;border-radius:4px;border:1px solid rgba(240,165,0,0.3);background:rgba(240,165,0,0.06);color:var(--gold);cursor:pointer;}
+
+/* ===== MAIN ===== */
+.main{position:relative;z-index:1;padding:24px 32px;}
+
+/* ===== EXECUTIVE SUMMARY BAR ===== */
+.exec-bar{
+  background:linear-gradient(135deg,var(--navy2),var(--navy3));
+  border:1px solid var(--border2);
+  border-radius:10px;
+  padding:20px 28px;
+  margin-bottom:22px;
+  display:flex;align-items:center;justify-content:space-between;
+  position:relative;overflow:hidden;
+}
+.exec-bar::before{
+  content:'';position:absolute;top:0;left:0;right:0;height:2px;
+  background:linear-gradient(90deg,var(--green),var(--blue),var(--gold));
+}
+.exec-title{font-family:var(--serif);font-size:1.15rem;color:var(--text);margin-bottom:4px;}
+.exec-sub{font-size:0.78rem;color:var(--text2);max-width:480px;line-height:1.5;}
+.exec-stats{display:flex;gap:32px;}
+.exec-stat{text-align:center;}
+.exec-stat-val{font-family:var(--serif);font-size:1.6rem;color:var(--green);}
+.exec-stat-label{font-family:var(--mono);font-size:0.6rem;color:var(--text2);letter-spacing:1px;text-transform:uppercase;margin-top:2px;}
+
+/* ===== KPI GRID ===== */
+.kpi-grid{display:grid;grid-template-columns:repeat(6,1fr);gap:14px;margin-bottom:22px;}
+.kpi{
+  background:var(--navy);border:1px solid var(--border);border-radius:8px;
+  padding:16px 18px;position:relative;overflow:hidden;
+  transition:border-color 0.2s,transform 0.15s;cursor:default;
+}
+.kpi:hover{border-color:var(--green);transform:translateY(-2px);}
+.kpi::after{content:'';position:absolute;bottom:0;left:0;right:0;height:2px;background:var(--kpi-bar,var(--green));opacity:0.6;}
+.kpi.gold::after{background:var(--gold);}
+.kpi.blue::after{background:var(--blue);}
+.kpi.red::after{background:var(--red);}
+.kpi.purple::after{background:var(--purple);}
+.kpi-label{font-family:var(--mono);font-size:0.58rem;color:var(--text2);letter-spacing:1.5px;text-transform:uppercase;margin-bottom:8px;}
+.kpi-val{font-family:var(--serif);font-size:1.7rem;line-height:1;margin-bottom:5px;}
+.kpi-change{font-family:var(--mono);font-size:0.62rem;display:flex;align-items:center;gap:3px;}
+.up{color:var(--green);}
+.down{color:var(--red);}
+.flat{color:var(--gold);}
+
+/* ===== LAYOUT GRIDS ===== */
+.row-a{display:grid;grid-template-columns:1.4fr 1fr 0.8fr;gap:18px;margin-bottom:18px;}
+.row-b{display:grid;grid-template-columns:1fr 1fr 1fr;gap:18px;margin-bottom:18px;}
+.row-c{display:grid;grid-template-columns:1.6fr 1fr;gap:18px;}
+
+/* ===== PANEL ===== */
+.panel{background:var(--navy);border:1px solid var(--border);border-radius:10px;overflow:hidden;}
+.panel-head{
+  display:flex;align-items:center;justify-content:space-between;
+  padding:14px 20px;border-bottom:1px solid var(--border);
+  background:rgba(13,31,53,0.8);
+}
+.panel-title{font-size:0.82rem;font-weight:600;letter-spacing:0.5px;color:var(--text);}
+.panel-title span{color:var(--green);}
+.tag{font-family:var(--mono);font-size:0.6rem;padding:3px 8px;border-radius:3px;letter-spacing:1px;}
+.tag.green{background:rgba(0,200,150,0.1);color:var(--green);border:1px solid rgba(0,200,150,0.2);}
+.tag.gold{background:rgba(240,165,0,0.1);color:var(--gold);border:1px solid rgba(240,165,0,0.2);}
+.tag.blue{background:rgba(56,189,248,0.1);color:var(--blue);border:1px solid rgba(56,189,248,0.2);}
+.tag.red{background:rgba(244,63,94,0.1);color:var(--red);border:1px solid rgba(244,63,94,0.2);}
+.tag.live{background:rgba(0,229,168,0.08);color:var(--green2);border:1px solid rgba(0,229,168,0.2);}
+.panel-body{padding:18px 20px;}
+
+/* ===== OPERATIONAL PERFORMANCE CHART ===== */
+.op-chart-wrap{padding:14px 20px 10px;}
+
+/* ===== STRATEGIC OBJECTIVES ===== */
+.obj-list{display:flex;flex-direction:column;gap:10px;padding:14px 20px;}
+.obj-item{
+  padding:12px 14px;border-radius:7px;
+  border:1px solid var(--border);background:rgba(9,22,40,0.6);
+  transition:border-color 0.15s;cursor:default;
+}
+.obj-item:hover{border-color:rgba(0,200,150,0.3);}
+.obj-top{display:flex;justify-content:space-between;align-items:center;margin-bottom:8px;}
+.obj-name{font-size:0.8rem;font-weight:600;}
+.obj-pct{font-family:var(--mono);font-size:0.78rem;font-weight:600;}
+.obj-bar{height:5px;border-radius:3px;background:var(--muted);overflow:hidden;margin-bottom:4px;}
+.obj-fill{height:100%;border-radius:3px;transition:width 1.2s ease;}
+.obj-meta{display:flex;justify-content:space-between;font-family:var(--mono);font-size:0.6rem;color:var(--text2);}
+
+/* ===== BOARD SCORECARD ===== */
+.scorecard{display:flex;flex-direction:column;gap:0;}
+.sc-row{
+  display:flex;align-items:center;gap:12px;
+  padding:10px 20px;border-bottom:1px solid rgba(26,48,80,0.5);
+  transition:background 0.15s;cursor:default;
+}
+.sc-row:hover{background:rgba(0,200,150,0.02);}
+.sc-row:last-child{border-bottom:none;}
+.sc-indicator{width:8px;height:8px;border-radius:50%;flex-shrink:0;}
+.sc-name{flex:1;font-size:0.8rem;font-weight:500;}
+.sc-value{font-family:var(--mono);font-size:0.75rem;font-weight:600;width:60px;text-align:right;}
+.sc-trend{font-family:var(--mono);font-size:0.65rem;width:50px;text-align:right;}
+.sc-status{font-family:var(--mono);font-size:0.6rem;padding:2px 8px;border-radius:3px;text-transform:uppercase;letter-spacing:1px;}
+.sc-status.on-track{background:rgba(0,200,150,0.1);color:var(--green);border:1px solid rgba(0,200,150,0.2);}
+.sc-status.at-risk{background:rgba(240,165,0,0.1);color:var(--gold);border:1px solid rgba(240,165,0,0.2);}
+.sc-status.critical{background:rgba(244,63,94,0.1);color:var(--red);border:1px solid rgba(244,63,94,0.2);}
+.sc-status.exceeded{background:rgba(167,139,250,0.1);color:var(--purple);border:1px solid rgba(167,139,250,0.2);}
+
+/* ===== REGIONAL PERFORMANCE ===== */
+.region-grid{display:grid;grid-template-columns:repeat(2,1fr);gap:10px;padding:14px 20px;}
+.region-card{
+  padding:12px 14px;border-radius:7px;
+  border:1px solid var(--border);background:rgba(9,22,40,0.5);
+  transition:border-color 0.15s,transform 0.15s;cursor:default;
+}
+.region-card:hover{border-color:rgba(0,200,150,0.3);transform:translateY(-1px);}
+.region-name{font-size:0.75rem;font-weight:600;margin-bottom:6px;color:var(--text);}
+.region-kpis{display:flex;justify-content:space-between;margin-bottom:8px;}
+.r-kpi{text-align:center;}
+.r-val{font-family:var(--mono);font-size:0.8rem;font-weight:600;}
+.r-lbl{font-family:var(--mono);font-size:0.55rem;color:var(--text2);letter-spacing:1px;}
+.region-bar{height:4px;border-radius:2px;background:var(--muted);overflow:hidden;}
+.region-fill{height:100%;border-radius:2px;}
+
+/* ===== REVENUE TREND ===== */
+.rev-chart{padding:14px 20px 10px;}
+
+/* ===== GOVERNANCE TABLE ===== */
+.gov-table{width:100%;border-collapse:collapse;}
+.gov-table th{font-family:var(--mono);font-size:0.58rem;color:var(--text2);letter-spacing:1.5px;text-transform:uppercase;padding:8px 14px;border-bottom:1px solid var(--border);background:rgba(13,31,53,0.8);text-align:left;}
+.gov-table td{padding:9px 14px;border-bottom:1px solid rgba(26,48,80,0.4);font-size:0.8rem;vertical-align:middle;}
+.gov-table tr:hover td{background:rgba(0,200,150,0.02);}
+.gov-table tr:last-child td{border-bottom:none;}
+.progress-wrap{width:90px;background:var(--border);border-radius:2px;height:5px;overflow:hidden;display:inline-block;vertical-align:middle;margin-right:6px;}
+.progress-fill-bar{height:100%;border-radius:2px;}
+
+/* ===== ALERTS FEED ===== */
+.alerts-feed{max-height:260px;overflow-y:auto;}
+.alerts-feed::-webkit-scrollbar{width:3px;}
+.alerts-feed::-webkit-scrollbar-thumb{background:var(--border2);border-radius:2px;}
+.alert-item{display:flex;gap:10px;padding:10px 20px;border-bottom:1px solid rgba(26,48,80,0.4);transition:background 0.15s;cursor:default;animation:slideup 0.4s ease;}
+@keyframes slideup{from{opacity:0;transform:translateY(-5px);}to{opacity:1;transform:translateY(0);}}
+.alert-item:hover{background:rgba(0,200,150,0.02);}
+.alert-bar{width:3px;border-radius:2px;flex-shrink:0;align-self:stretch;}
+.alert-body{flex:1;}
+.alert-top{display:flex;justify-content:space-between;align-items:flex-start;margin-bottom:3px;}
+.alert-title{font-size:0.78rem;font-weight:600;}
+.alert-time{font-family:var(--mono);font-size:0.6rem;color:var(--text2);flex-shrink:0;margin-left:8px;}
+.alert-detail{font-size:0.72rem;color:var(--text2);line-height:1.4;}
+
+/* ===== DATA PIPELINE ===== */
+.pipeline-list{display:flex;flex-direction:column;gap:7px;padding:14px 20px;}
+.pipe-row{display:flex;align-items:center;gap:10px;padding:8px 12px;border-radius:6px;background:rgba(9,22,40,0.6);border:1px solid var(--border);}
+.pipe-dot{width:8px;height:8px;border-radius:50%;flex-shrink:0;}
+.pipe-dot.on{background:var(--green);box-shadow:0 0 5px var(--green);}
+.pipe-dot.warn{background:var(--gold);animation:pulse 1s infinite;}
+.pipe-name{flex:1;font-size:0.78rem;font-weight:500;}
+.pipe-info{font-family:var(--mono);font-size:0.62rem;color:var(--text2);}
+.pipe-status{font-family:var(--mono);font-size:0.6rem;padding:2px 7px;border-radius:3px;}
+.pipe-status.live{background:rgba(0,200,150,0.1);color:var(--green);}
+.pipe-status.sync{background:rgba(240,165,0,0.1);color:var(--gold);}
+
+/* ===== FOOTER ===== */
+footer{
+  margin-top:28px;padding:18px 32px;
+  border-top:1px solid var(--border);
+  display:flex;justify-content:space-between;align-items:center;
+  font-family:var(--mono);font-size:0.62rem;color:var(--muted);
+}
+footer span{color:var(--green);}
+.footer-logo{font-family:var(--serif);font-size:0.9rem;color:var(--text2);}
+</style>
+</head>
+<body>
+
+<!-- HEADER -->
+<header>
+  <div class="brand">
+    <div class="brand-logo">IE</div>
+    <div class="brand-info">
+      <div class="brand-name">Decision Intelligence Platform</div>
+      <div class="brand-sub">DRIM Transformation · Ikeja Electric PLC</div>
+    </div>
+  </div>
+  <div class="header-nav">
+    <button class="nav-item active">Executive Overview</button>
+    <button class="nav-item">Operations</button>
+    <button class="nav-item">Revenue</button>
+    <button class="nav-item">Governance</button>
+    <button class="nav-item">Board Reports</button>
+  </div>
+  <div class="header-right">
+    <div class="ie-badge">
+      <div class="ie-logo">IE</div>
+      <div class="ie-name">IKEJA ELECTRIC PLC</div>
+    </div>
+    <div class="live-pill"><div class="live-dot"></div>LIVE</div>
+    <div class="clock" id="clock">--:--:--<br/>-- --- ----</div>
+  </div>
+</header>
+
+<!-- BREADCRUMB -->
+<div class="breadcrumb">
+  <div class="bc-left">
+    <span>DRIM</span><span class="bc-sep">/</span>
+    <span>Executive Dashboard</span><span class="bc-sep">/</span>
+    <span class="bc-current">Corporate Performance Overview</span>
+  </div>
+  <div class="bc-right">
+    <button class="period-btn">MTD</button>
+    <button class="period-btn active">QTD</button>
+    <button class="period-btn">YTD</button>
+    <button class="period-btn">FY2024</button>
+    <button class="export-btn">⬇ Export Report</button>
+  </div>
+</div>
+
+<div class="main">
+
+  <!-- EXECUTIVE SUMMARY -->
+  <div class="exec-bar">
+    <div>
+      <div class="exec-title">Enterprise Decision Intelligence — Q1 2025 Executive Summary</div>
+      <div class="exec-sub">Centralized real-time monitoring of operational performance, revenue targets, and strategic KPIs aligned with Ikeja Electric corporate objectives. Supporting board-level governance and data-driven decision making across all business units.</div>
+    </div>
+    <div class="exec-stats">
+      <div class="exec-stat">
+        <div class="exec-stat-val" id="es1">0</div>
+        <div class="exec-stat-label">KPIs Tracked</div>
+      </div>
+      <div class="exec-stat">
+        <div class="exec-stat-val" id="es2">0%</div>
+        <div class="exec-stat-label">On-Track Targets</div>
+      </div>
+      <div class="exec-stat">
+        <div class="exec-stat-val" id="es3">0</div>
+        <div class="exec-stat-label">Business Units</div>
+      </div>
+      <div class="exec-stat">
+        <div class="exec-stat-val" id="es4">0</div>
+        <div class="exec-stat-label">Data Sources</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- KPI GRID -->
+  <div class="kpi-grid">
+    <div class="kpi">
+      <div class="kpi-label">Energy Distributed</div>
+      <div class="kpi-val" style="color:var(--green)" id="kpi1">0</div>
+      <div class="kpi-change up">▲ +8.4% vs Q4</div>
+    </div>
+    <div class="kpi gold">
+      <div class="kpi-label">Revenue (₦bn)</div>
+      <div class="kpi-val" style="color:var(--gold)" id="kpi2">0</div>
+      <div class="kpi-change up">▲ +12.1% YoY</div>
+    </div>
+    <div class="kpi blue">
+      <div class="kpi-label">Collection Efficiency</div>
+      <div class="kpi-val" style="color:var(--blue)" id="kpi3">0%</div>
+      <div class="kpi-change up">▲ +4.2pts</div>
+    </div>
+    <div class="kpi red">
+      <div class="kpi-label">ATC&C Losses</div>
+      <div class="kpi-val" style="color:var(--red)" id="kpi4">0%</div>
+      <div class="kpi-change up">▼ -2.8pts (improved)</div>
+    </div>
+    <div class="kpi purple">
+      <div class="kpi-label">Customers Served</div>
+      <div class="kpi-val" style="color:var(--purple)" id="kpi5">0</div>
+      <div class="kpi-change up">▲ +3.1%</div>
+    </div>
+    <div class="kpi">
+      <div class="kpi-label">Uptime SLA</div>
+      <div class="kpi-val" style="color:var(--green)" id="kpi6">0%</div>
+      <div class="kpi-change flat">● Meets target</div>
+    </div>
+  </div>
+
+  <!-- ROW A -->
+  <div class="row-a">
+
+    <!-- OPERATIONAL PERFORMANCE CHART -->
+    <div class="panel">
+      <div class="panel-head">
+        <div class="panel-title">Operational Performance <span>Trend</span></div>
+        <div style="display:flex;gap:6px;">
+          <div class="tag live">● LIVE</div>
+          <div class="tag gold">12-MONTH</div>
+        </div>
+      </div>
+      <div class="op-chart-wrap">
+        <div style="display:flex;gap:16px;margin-bottom:12px;flex-wrap:wrap;">
+          <div style="display:flex;align-items:center;gap:5px;font-family:var(--mono);font-size:0.62rem;color:var(--text2)"><div style="width:10px;height:3px;background:var(--green);border-radius:2px"></div>Revenue (₦bn)</div>
+          <div style="display:flex;align-items:center;gap:5px;font-family:var(--mono);font-size:0.62rem;color:var(--text2)"><div style="width:10px;height:3px;background:var(--blue);border-radius:2px"></div>Collection %</div>
+          <div style="display:flex;align-items:center;gap:5px;font-family:var(--mono);font-size:0.62rem;color:var(--text2)"><div style="width:10px;height:3px;background:var(--gold);border-radius:2px;border-top:1px dashed var(--gold)"></div>Target</div>
+        </div>
+        <svg width="100%" height="200" viewBox="0 0 520 200" id="opChart" style="overflow:visible;"></svg>
+        <div style="display:flex;justify-content:space-between;font-family:var(--mono);font-size:0.58rem;color:var(--muted);margin-top:6px;" id="opXLabels"></div>
+      </div>
+    </div>
+
+    <!-- STRATEGIC OBJECTIVES -->
+    <div class="panel">
+      <div class="panel-head">
+        <div class="panel-title">Strategic <span>Objectives</span></div>
+        <div class="tag green">FY2024–25</div>
+      </div>
+      <div class="obj-list" id="objList"></div>
+    </div>
+
+    <!-- BOARD SCORECARD -->
+    <div class="panel">
+      <div class="panel-head">
+        <div class="panel-title">Board <span>Scorecard</span></div>
+        <div class="tag gold">EXECUTIVE</div>
+      </div>
+      <div class="scorecard" id="scorecard"></div>
+    </div>
+  </div>
+
+  <!-- ROW B -->
+  <div class="row-b">
+
+    <!-- REGIONAL PERFORMANCE -->
+    <div class="panel">
+      <div class="panel-head">
+        <div class="panel-title">Regional <span>Performance</span></div>
+        <div class="tag blue">6 DISTRICTS</div>
+      </div>
+      <div class="region-grid" id="regionGrid"></div>
+    </div>
+
+    <!-- REVENUE TREND -->
+    <div class="panel">
+      <div class="panel-head">
+        <div class="panel-title">Revenue vs. <span>Collection</span></div>
+        <div class="tag green">MONTHLY</div>
+      </div>
+      <div class="rev-chart">
+        <svg width="100%" height="180" viewBox="0 0 400 180" id="revChart" style="overflow:visible;"></svg>
+        <div style="display:flex;justify-content:space-between;font-family:var(--mono);font-size:0.58rem;color:var(--muted);margin-top:6px;" id="revXLabels"></div>
+      </div>
+    </div>
+
+    <!-- GOVERNANCE & COMPLIANCE -->
+    <div class="panel">
+      <div class="panel-head">
+        <div class="panel-title">Data <span>Governance</span></div>
+        <div class="tag gold">NERC · MYTO</div>
+      </div>
+      <div style="overflow-x:auto;">
+        <table class="gov-table" id="govTable">
+          <thead>
+            <tr>
+              <th>Indicator</th>
+              <th>Score</th>
+              <th>Status</th>
+            </tr>
+          </thead>
+          <tbody id="govBody"></tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+
+  <!-- ROW C -->
+  <div class="row-c">
+
+    <!-- EXECUTIVE ALERTS -->
+    <div class="panel">
+      <div class="panel-head">
+        <div class="panel-title">Executive <span>Intelligence Feed</span></div>
+        <div class="tag live">● AUTO-REFRESH</div>
+      </div>
+      <div class="alerts-feed" id="alertsFeed"></div>
+    </div>
+
+    <!-- DATA PIPELINE -->
+    <div class="panel">
+      <div class="panel-head">
+        <div class="panel-title">Data <span>Pipeline</span> Status</div>
+        <div class="tag green">8 ACTIVE</div>
+      </div>
+      <div class="pipeline-list" id="pipelineList"></div>
+    </div>
+
+  </div>
+</div>
+
+<footer>
+  <div class="footer-logo">Ikeja Electric PLC</div>
+  <div>DRIM Transformation · <span>Decision Intelligence Platform</span> · Project Lead: Head of Data & Information Management</div>
+  <div>Power BI · SQL Server · Azure · Python · Kafka · June 2023 – Present</div>
+</footer>
+
+<script>
+// ===== CLOCK =====
+function updateClock(){
+  const n=new Date();
+  document.getElementById('clock').innerHTML=n.toTimeString().split(' ')[0]+'<br/>'+n.toDateString();
+}
+setInterval(updateClock,1000);updateClock();
+
+// ===== COUNTER ANIMATION =====
+function animCount(el,target,suffix='',decimals=0,dur=1400){
+  let st=null;
+  function step(ts){
+    if(!st)st=ts;const p=Math.min((ts-st)/dur,1);
+    const e=1-Math.pow(1-p,3);const v=target*e;
+    el.textContent=(decimals>0?v.toFixed(decimals):Math.floor(v))+suffix;
+    if(p<1)requestAnimationFrame(step);
+  }
+  requestAnimationFrame(step);
+}
+setTimeout(()=>{
+  animCount(document.getElementById('es1'),142,'');
+  animCount(document.getElementById('es2'),78,'%');
+  animCount(document.getElementById('es3'),11,'');
+  animCount(document.getElementById('es4'),24,'');
+  animCount(document.getElementById('kpi1'),2847,'MWh');
+  animCount(document.getElementById('kpi2'),18.4,'',1);
+  animCount(document.getElementById('kpi3'),83.6,'%',1);
+  animCount(document.getElementById('kpi4'),21.3,'%',1);
+  animCount(document.getElementById('kpi5'),690,'K+');
+  animCount(document.getElementById('kpi6'),94.2,'%',1);
+},300);
+
+// ===== OPERATIONAL PERFORMANCE CHART =====
+function drawOpChart(){
+  const svg=document.getElementById('opChart');
+  const W=520,H=200,pad={top:15,right:15,bottom:25,left:38};
+  const months=['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
+  // Revenue data (₦bn)
+  const rev=[12.1,12.8,13.2,13.8,14.1,14.9,15.2,15.8,16.3,17.1,17.8,18.4];
+  // Collection %
+  const col=[74,75,76,77,77,78,79,80,81,82,83,84];
+  // Target
+  const target=Array(12).fill(16.5);
+
+  const xS=i=>pad.left+(i/(months.length-1))*(W-pad.left-pad.right);
+  const yRev=v=>pad.top+(1-(v-10)/(10))*(H-pad.top-pad.bottom);
+  const yCol=v=>pad.top+(1-(v-70)/(20))*(H-pad.top-pad.bottom);
+
+  let revPath='',colPath='',tgtPath='',areaPath='';
+  rev.forEach((v,i)=>{const x=xS(i),y=yRev(v);revPath+=(i===0?`M${x},${y}`:`L${x},${y}`);areaPath+=(i===0?`M${x},${H-pad.bottom} L${x},${y}`:`L${x},${y}`);});
+  areaPath+=` L${xS(11)},${H-pad.bottom} Z`;
+  col.forEach((v,i)=>{const x=xS(i),y=yCol(v);colPath+=(i===0?`M${x},${y}`:`L${x},${y}`);});
+  target.forEach((v,i)=>{const x=xS(i),y=yRev(v);tgtPath+=(i===0?`M${x},${y}`:`L${x},${y}`);});
+
+  svg.innerHTML=`
+  <defs>
+    <linearGradient id="revGrad" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#00c896" stop-opacity="0.18"/>
+      <stop offset="100%" stop-color="#00c896" stop-opacity="0.0"/>
+    </linearGradient>
+    <filter id="glow2"><feGaussianBlur stdDeviation="2" result="b"/><feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge></filter>
+  </defs>
+  ${[0,0.33,0.67,1].map(t=>{const y=pad.top+t*(H-pad.top-pad.bottom);return`<line x1="${pad.left}" x2="${W-pad.right}" y1="${y}" y2="${y}" stroke="#1a3050" stroke-width="1"/>`;}).join('')}
+  ${[10,13,16,20].map((v,i)=>`<text x="${pad.left-4}" y="${pad.top+i*(H-pad.top-pad.bottom)/3+4}" fill="#2a4560" font-size="9" text-anchor="end" font-family="JetBrains Mono">${v}</text>`).join('')}
+  <path d="${areaPath}" fill="url(#revGrad)"/>
+  <path d="${tgtPath}" fill="none" stroke="${'rgba(240,165,0,0.4)'}" stroke-width="1.5" stroke-dasharray="6,4"/>
+  <path d="${revPath}" fill="none" stroke="#00c896" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" filter="url(#glow2)"/>
+  <path d="${colPath}" fill="none" stroke="#38bdf8" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" opacity="0.7"/>
+  ${rev.map((v,i)=>`<circle cx="${xS(i)}" cy="${yRev(v)}" r="3" fill="#00c896" opacity="0.8"/>`).join('')}
+  <text transform="rotate(-90)" x="${-H/2}" y="12" fill="#2a4560" font-size="8" text-anchor="middle" font-family="JetBrains Mono">₦ bn</text>
+  `;
+  document.getElementById('opXLabels').innerHTML=months.map(m=>`<span>${m}</span>`).join('');
+}
+drawOpChart();
+
+// ===== STRATEGIC OBJECTIVES =====
+const OBJECTIVES=[
+  {name:'Revenue Growth Target',pct:88,target:'₦72bn',actual:'₦63.4bn',color:'var(--green)'},
+  {name:'ATC&C Loss Reduction',pct:74,target:'18%',actual:'21.3%',color:'var(--gold)'},
+  {name:'Customer Metering Rate',pct:92,target:'95%',actual:'87.4%',color:'var(--blue)'},
+  {name:'Collection Efficiency',pct:83,target:'90%',actual:'83.6%',color:'var(--green)'},
+  {name:'Network Uptime SLA',pct:94,target:'95%',actual:'94.2%',color:'var(--purple)'},
+];
+document.getElementById('objList').innerHTML=OBJECTIVES.map(o=>`
+  <div class="obj-item">
+    <div class="obj-top">
+      <div class="obj-name">${o.name}</div>
+      <div class="obj-pct" style="color:${o.color}">${o.pct}%</div>
+    </div>
+    <div class="obj-bar"><div class="obj-fill" style="width:${o.pct}%;background:${o.color}"></div></div>
+    <div class="obj-meta"><span>Target: ${o.target}</span><span>Actual: ${o.actual}</span></div>
+  </div>
+`).join('');
+
+// ===== BOARD SCORECARD =====
+const SCORECARD=[
+  {name:'Revenue Performance',value:'₦18.4bn',trend:'▲ +12.1%',status:'on-track',color:'#00c896'},
+  {name:'Network Reliability Index',value:'94.2%',trend:'▲ +1.8%',status:'on-track',color:'#00c896'},
+  {name:'ATC&C Loss Index',value:'21.3%',trend:'▼ -2.8%',status:'at-risk',color:'#f0a500'},
+  {name:'Customer Satisfaction',value:'76/100',trend:'▲ +4pts',status:'on-track',color:'#00c896'},
+  {name:'OPEX vs Budget',value:'98.2%',trend:'● +0.2%',status:'on-track',color:'#00c896'},
+  {name:'Regulatory Compliance',value:'96.8%',trend:'▲ +1.1%',status:'exceeded',color:'#a78bfa'},
+  {name:'Metering Rollout',value:'87.4%',trend:'▲ +5.2%',status:'at-risk',color:'#f0a500'},
+  {name:'Staff Productivity Index',value:'82/100',trend:'▲ +3pts',status:'on-track',color:'#00c896'},
+];
+document.getElementById('scorecard').innerHTML=SCORECARD.map(s=>`
+  <div class="sc-row">
+    <div class="sc-indicator" style="background:${s.color}"></div>
+    <div class="sc-name">${s.name}</div>
+    <div class="sc-value" style="color:${s.color}">${s.value}</div>
+    <div class="sc-trend ${s.trend.includes('▲')?'up':s.trend.includes('▼')&&s.name.includes('Loss')?'up':'down'}">${s.trend}</div>
+    <div class="sc-status ${s.status}">${s.status.replace('-',' ')}</div>
+  </div>
+`).join('');
+
+// ===== REGIONAL PERFORMANCE =====
+const REGIONS=[
+  {name:'Ikeja District',collection:'87%',revenue:'₦4.2bn',loss:'18%',color:'var(--green)'},
+  {name:'Maryland District',collection:'82%',revenue:'₦3.8bn',loss:'22%',color:'var(--blue)'},
+  {name:'Ikorodu District',collection:'79%',revenue:'₦2.9bn',loss:'26%',color:'var(--gold)'},
+  {name:'Shomolu District',collection:'84%',revenue:'₦3.1bn',loss:'20%',color:'var(--green)'},
+  {name:'Mushin District',collection:'76%',revenue:'₦2.6bn',loss:'28%',color:'var(--gold)'},
+  {name:'Oshodi District',collection:'81%',revenue:'₦3.3bn',loss:'23%',color:'var(--blue)'},
+];
+document.getElementById('regionGrid').innerHTML=REGIONS.map(r=>`
+  <div class="region-card">
+    <div class="region-name">${r.name}</div>
+    <div class="region-kpis">
+      <div class="r-kpi"><div class="r-val" style="color:${r.color}">${r.collection}</div><div class="r-lbl">COLLECT</div></div>
+      <div class="r-kpi"><div class="r-val" style="color:var(--gold)">${r.revenue}</div><div class="r-lbl">REVENUE</div></div>
+      <div class="r-kpi"><div class="r-val" style="color:var(--red)">${r.loss}</div><div class="r-lbl">ATC&C</div></div>
+    </div>
+    <div class="region-bar"><div class="region-fill" style="width:${r.collection};background:${r.color};opacity:0.7"></div></div>
+  </div>
+`).join('');
+
+// ===== REVENUE CHART =====
+function drawRevChart(){
+  const svg=document.getElementById('revChart');
+  const W=400,H=180,pad={top:15,right:15,bottom:25,left:36};
+  const months=['Jul','Aug','Sep','Oct','Nov','Dec','Jan','Feb','Mar'];
+  const billed=[14.2,14.8,15.3,16.1,16.8,17.2,16.9,17.5,18.4];
+  const collected=[11.1,11.8,12.4,12.9,13.5,13.8,14.1,14.7,15.4];
+  const n=months.length;
+  const bw=(W-pad.left-pad.right)/(n*2.5);
+  const xBase=i=>pad.left+i*(W-pad.left-pad.right)/n+bw*0.3;
+  const maxV=20;
+  const yS=v=>pad.top+(1-v/maxV)*(H-pad.top-pad.bottom);
+  svg.innerHTML=`
+  <defs>
+    <linearGradient id="billedGrad" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#f0a500" stop-opacity="0.9"/><stop offset="100%" stop-color="#f0a500" stop-opacity="0.5"/></linearGradient>
+    <linearGradient id="collGrad" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#00c896" stop-opacity="0.9"/><stop offset="100%" stop-color="#00c896" stop-opacity="0.5"/></linearGradient>
+  </defs>
+  ${[0,0.25,0.5,0.75,1].map(t=>{const y=pad.top+t*(H-pad.top-pad.bottom);return`<line x1="${pad.left}" x2="${W-pad.right}" y1="${y}" y2="${y}" stroke="#1a3050" stroke-width="1"/>`;}).join('')}
+  ${billed.map((v,i)=>`<rect x="${xBase(i)}" y="${yS(v)}" width="${bw}" height="${H-pad.bottom-yS(v)}" fill="url(#billedGrad)" rx="2" opacity="0.8"/>`).join('')}
+  ${collected.map((v,i)=>`<rect x="${xBase(i)+bw+2}" y="${yS(v)}" width="${bw}" height="${H-pad.bottom-yS(v)}" fill="url(#collGrad)" rx="2" opacity="0.8"/>`).join('')}
+  <text transform="rotate(-90)" x="${-H/2}" y="12" fill="#2a4560" font-size="8" text-anchor="middle" font-family="JetBrains Mono">₦bn</text>
+  `;
+  document.getElementById('revXLabels').innerHTML=months.map(m=>`<span>${m}</span>`).join('');
+}
+drawRevChart();
+
+// ===== GOVERNANCE TABLE =====
+const GOV_DATA=[
+  {name:'NERC Regulatory Compliance',score:96.8,status:'exceeded'},
+  {name:'MYTO Tariff Reporting',score:100,status:'exceeded'},
+  {name:'Data Quality Index',score:91.2,status:'on-track'},
+  {name:'Metering Data Accuracy',score:88.4,status:'on-track'},
+  {name:'Financial Data Lineage',score:94.1,status:'on-track'},
+  {name:'Audit Trail Completeness',score:97.3,status:'exceeded'},
+];
+const statusColors={exceeded:'var(--purple)','on-track':'var(--green)','at-risk':'var(--gold)'};
+document.getElementById('govBody').innerHTML=GOV_DATA.map(g=>`
+  <tr>
+    <td style="font-size:0.78rem;">${g.name}</td>
+    <td>
+      <div style="display:flex;align-items:center;gap:8px;">
+        <div class="progress-wrap"><div class="progress-fill-bar" style="width:${g.score}%;background:${statusColors[g.status]}"></div></div>
+        <span style="font-family:var(--mono);font-size:0.7rem;color:${statusColors[g.status]}">${g.score}%</span>
+      </div>
+    </td>
+    <td><span class="sc-status ${g.status}" style="font-size:0.58rem;">${g.status.replace('-',' ')}</span></td>
+  </tr>
+`).join('');
+
+// ===== ALERTS FEED =====
+const ALERTS_POOL=[
+  {level:'green',title:'Revenue Target Q1 — On Track',detail:'₦18.4bn collected vs ₦18.0bn target. 102.2% achievement. Board notification prepared.',time:'2m ago'},
+  {level:'gold',title:'ATC&C Loss — Requires Attention',detail:'Zone 3 Ikorodu showing 28.3% loss vs 22% target. Root cause analysis initiated.',time:'8m ago'},
+  {level:'green',title:'Metering Rollout — Milestone Reached',detail:'87,400 smart meters deployed. Q2 batch of 12,000 units procurement approved.',time:'15m ago'},
+  {level:'blue',title:'Power BI Dashboard — Auto-Refreshed',detail:'All 24 data sources synced. 142 KPIs updated. Board report package generated.',time:'22m ago'},
+  {level:'gold',title:'Collection Efficiency — Below Target',detail:'Maryland district at 82.1% vs 85% target. Collections team briefed.',time:'31m ago'},
+  {level:'green',title:'NERC Compliance Report — Submitted',detail:'Q1 regulatory filing submitted on time. Score: 96.8%. No observations raised.',time:'45m ago'},
+  {level:'blue',title:'Data Governance Audit Complete',detail:'94.1% data lineage coverage achieved. 17 data quality issues remediated.',time:'1h ago'},
+  {level:'green',title:'Executive Dashboard — Board Session Ready',detail:'Q1 board pack generated. 22 slides, 38 visualizations. Scheduled for Apr 18.',time:'2h ago'},
+];
+let alertItems=[...ALERTS_POOL];
+const alertColors={green:'var(--green)',gold:'var(--gold)',blue:'var(--blue)',red:'var(--red)'};
+function renderAlerts(){
+  document.getElementById('alertsFeed').innerHTML=alertItems.slice(0,8).map(a=>`
+    <div class="alert-item">
+      <div class="alert-bar" style="background:${alertColors[a.level]}"></div>
+      <div class="alert-body">
+        <div class="alert-top">
+          <div class="alert-title">${a.title}</div>
+          <div class="alert-time">${a.time}</div>
+        </div>
+        <div class="alert-detail">${a.detail}</div>
+      </div>
+    </div>
+  `).join('');
+}
+renderAlerts();
+setInterval(()=>{
+  const item=ALERTS_POOL[Math.floor(Math.random()*ALERTS_POOL.length)];
+  alertItems.unshift({...item,time:'just now'});
+  if(alertItems.length>20)alertItems.pop();
+  renderAlerts();
+},6000);
+
+// ===== PIPELINE =====
+const PIPES=[
+  {name:'SAP ERP — Financial Data',info:'Real-time sync',status:'live',dot:'on'},
+  {name:'SCADA — Network Operations',info:'5-min refresh',status:'live',dot:'on'},
+  {name:'CRM — Customer Records',info:'694K records',status:'live',dot:'on'},
+  {name:'Metering Platform (AMI)',info:'87,400 meters',status:'live',dot:'on'},
+  {name:'HR Information System',info:'Daily batch',status:'live',dot:'on'},
+  {name:'NERC Regulatory Portal',info:'Syncing...',status:'sync',dot:'warn'},
+  {name:'GIS — Network Mapping',info:'Real-time',status:'live',dot:'on'},
+  {name:'Treasury Management',info:'Hourly sync',status:'live',dot:'on'},
+];
+document.getElementById('pipelineList').innerHTML=PIPES.map(p=>`
+  <div class="pipe-row">
+    <div class="pipe-dot ${p.dot}"></div>
+    <div class="pipe-name">${p.name}</div>
+    <div class="pipe-info">${p.info}</div>
+    <div class="pipe-status ${p.status}">${p.status.toUpperCase()}</div>
+  </div>
+`).join('');
+</script>
+</body>
+</html>
